@@ -24,6 +24,15 @@ const SITE = 'https://jouwgezinsleven.nl';
 const BEGIN = '# BEGIN legacy-redirects (gegenereerd uit docs/legacy-redirects.csv — niet handmatig wijzigen)';
 const END = '# END legacy-redirects';
 
+export const NETWORK_HOSTS = ['opvangkiezer.nl'];
+const isInternalTarget = (to) => /^\/([a-z0-9\-/]+\/)?$/.test(to || '');
+export const isNetworkTarget = (to) => {
+  try {
+    const u = new URL(to || '');
+    return u.protocol === 'https:' && NETWORK_HOSTS.includes(u.host) && !u.search && !u.hash;
+  } catch { return false; }
+};
+
 export function readLegacyRedirects(path = CSV) {
   const lines = readFileSync(path, 'utf8').trim().split(/\r?\n/);
   const header = lines.shift();
@@ -33,7 +42,9 @@ export function readLegacyRedirects(path = CSV) {
     const where = `docs/legacy-redirects.csv regel ${i + 2}`;
     if (!/^\/[a-z0-9\-/]+\/$/.test(from)) throw new Error(`${where}: oude_url moet /pad/ zijn: ${from}`);
     if (action !== '301' && action !== '410') throw new Error(`${where}: actie moet 301 of 410 zijn`);
-    if (action === '301' && !/^\/([a-z0-9\-/]+\/)?$/.test(to || '')) throw new Error(`${where}: 301 vereist een intern doelpad /pad/`);
+    // Doel is een intern pad of, voor onderwerpen die bij een netwerksite horen
+    // (BESLUIT_OPVANGKIEZER 6-12-2026), een volledige URL op een toegestaan netwerkdomein.
+    if (action === '301' && !isInternalTarget(to) && !isNetworkTarget(to)) throw new Error(`${where}: 301 vereist een intern doelpad /pad/ of een URL op ${NETWORK_HOSTS.join(', ')}`);
     if (action === '410' && to) throw new Error(`${where}: 410 heeft geen doel`);
     return { from, action, to: to || null };
   });
@@ -49,7 +60,7 @@ function buildBlock(rows) {
   for (const r of rows) {
     const pattern = `^${esc(r.from.slice(1, -1))}/?$`;
     out.push(r.action === '301'
-      ? `RewriteRule ${pattern} ${SITE}${r.to} [R=301,L,NC]`
+      ? `RewriteRule ${pattern} ${isNetworkTarget(r.to) ? r.to : SITE + r.to} [R=301,L,NC]`
       : `RewriteRule ${pattern} - [G,L,NC]`);
   }
   out.push('</IfModule>', END);
