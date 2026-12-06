@@ -98,6 +98,13 @@ RewriteRule ^zwanger/zwanger-en-slecht-slapen/?$ - [G,L,NC]
 RewriteRule ^zwanger/zwanger-worden-tips-die-werken/?$ - [G,L,NC]
 RewriteRule ^zwanger/zwanger-worden/?$ - [G,L,NC]
 RewriteRule ^zwanger/zwangerschapskalender-week-voor-week/?$ https://jouwgezinsleven.nl/zwanger/week-voor-week/ [R=301,L,NC]
+RewriteRule ^kinderopvang/kosten-kinderopvang/?$ https://opvangkiezer.nl/kosten-kinderopvang [R=301,L,NC]
+RewriteRule ^kinderopvang/kinderopvang-2027/?$ https://opvangkiezer.nl/nieuws/kinderopvangtoeslag-2027 [R=301,L,NC]
+RewriteRule ^kinderopvang/kinderopvangtoeslag-aanvragen/?$ https://jouwgezinsleven.nl/kinderopvang/kinderopvangtoeslag/ [R=301,L,NC]
+RewriteRule ^kinderopvang/recht-op-kinderopvangtoeslag/?$ https://jouwgezinsleven.nl/kinderopvang/kinderopvangtoeslag/ [R=301,L,NC]
+RewriteRule ^geld-en-regels/ouderschapsverlof/?$ https://jouwgezinsleven.nl/geld-en-regels/betaald-ouderschapsverlof/ [R=301,L,NC]
+RewriteRule ^kinderopvang/gastouder-of-kinderdagverblijf/?$ https://jouwgezinsleven.nl/kinderopvang/gastouder/ [R=301,L,NC]
+RewriteRule ^feestjes/traktatie-school/?$ https://jouwgezinsleven.nl/feestjes/gezonde-traktaties/ [R=301,L,NC]
 </IfModule>
 # END legacy-redirects
 
