@@ -299,3 +299,22 @@ export const PREGNANCY_HUB_QUERY = /* groq */ `*[_type == "pregnancyHub" && _id 
 export const UNROUTABLE_WEEKS_QUERY = /* groq */ `*[_type == "pregnancyWeek" && !(_id in path("drafts.**")) && !(${routableWeek}) && !(defined(publishedAt) && dateTime(publishedAt) > dateTime(now()))]{
   _id, week, "slug": slug.current, reviewStatus, "sourceCount": count(sources)
 }`;
+
+/**
+ * Pinterest-feeds (per bord). Alleen indexeerbare, gepubliceerde artikelen met een staande
+ * pin-afbeelding, een bord en een datum die vandaag of eerder is. Oudste eerst: Pinterest
+ * publiceert de oudste items in een feed als eerste.
+ */
+export const PINTEREST_ITEMS_QUERY = /* groq */ `*[${routableArticle} && seo.noIndex != true
+  && defined(pinterest.image.asset) && defined(pinterest.board) && defined(pinterest.publishAt) && pinterest.publishAt <= $today]
+  | order(pinterest.publishAt asc, _id asc) {
+  _id,
+  "slug": slug.current,
+  "pillar": pillar->slug.current,
+  "title": coalesce(pinterest.title, title),
+  "description": coalesce(pinterest.description, seo.description, excerpt),
+  "board": pinterest.board,
+  "publishAt": pinterest.publishAt,
+  "image": pinterest.image.asset->{ url, size, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height },
+  "alt": coalesce(pinterest.image.alt, heroImage.alt)
+}`;

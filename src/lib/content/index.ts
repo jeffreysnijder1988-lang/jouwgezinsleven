@@ -7,7 +7,7 @@ import * as Q from '../sanity/queries';
 import type {
   ArticleLink,
   Article, ArticleCardData, HomePage, LifeStage, Page, Pillar, PregnancyHub, PregnancyMilestone,
-  PregnancyWeek, PregnancyWeekCard, RouteEntry, SiteSettings, TrimesterInfo,
+  PregnancyWeek, PregnancyWeekCard, RouteEntry, SiteSettings, TrimesterInfo, PinterestItem,
 } from './types';
 
 export * from './types';
@@ -50,6 +50,12 @@ export const getArticlesByLifeStage = (id: string) =>
 export const getArticleLinks = () => fetchContent<ArticleLink[]>(Q.ARTICLE_LINKS_QUERY);
 export const getLatestArticles = (limit = 6) =>
   fetchContent<ArticleCardData[]>(Q.LATEST_ARTICLES_QUERY, { limit });
+
+/** Items voor de Pinterest-feeds; datum = builddatum in Nederland (de nachtelijke build zet nieuwe pins erin). */
+export const getPinterestItems = () =>
+  fetchContent<PinterestItem[]>(Q.PINTEREST_ITEMS_QUERY, {
+    today: new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Amsterdam' }).format(new Date()),
+  });
 
 export async function getArticle(pillar: string, slug: string): Promise<Article | null> {
   const a = await fetchContent<Article | null>(Q.ARTICLE_QUERY, { pillar, slug });

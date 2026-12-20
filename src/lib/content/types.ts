@@ -250,3 +250,16 @@ export interface PregnancyHub {
   seo: Seo;
   _updatedAt?: string;
 }
+
+/** Eén item in een Pinterest-feed (zie PINTEREST_ITEMS_QUERY). */
+export interface PinterestItem {
+  _id: string;
+  slug: string;
+  pillar: string;
+  title: string;
+  description?: string | null;
+  board: string;
+  publishAt: string;
+  image: { url: string; size?: number; mimeType?: string; width?: number; height?: number };
+  alt?: string | null;
+}

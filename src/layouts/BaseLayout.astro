@@ -7,6 +7,7 @@
  */
 import '@/styles/global.css';
 import SeoHead from '@/components/seo/SeoHead.astro';
+import { SITE_VERIFICATION } from '@/lib/seo/verification';
 import JsonLd from '@/components/seo/JsonLd.astro';
 import SiteHeader from '@/components/global/SiteHeader.astro';
 import SiteFooter from '@/components/global/SiteFooter.astro';
@@ -36,6 +37,7 @@ const ld = graph(organizationSchema(settings, site, principlesPath), websiteSche
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#F7EDE2" />
     <SeoHead meta={meta} siteName={settings.siteName} />
+    {SITE_VERIFICATION.map((v) => <meta name={v.name} content={v.content} />)}
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />

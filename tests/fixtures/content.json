@@ -437,7 +437,21 @@
     "sourceName": "[TEST] Bron",
     "sourceUrl": "https://example.com/bron"
    }
-  ]
+  ],
+  "pinterest": {
+   "_type": "object",
+   "image": {
+    "_type": "image",
+    "asset": {
+     "_type": "reference",
+     "_ref": "image-pintest-1000x1500-jpg"
+    },
+    "alt": "Testpin"
+   },
+   "board": "traktaties",
+   "publishAt": "2026-01-01",
+   "title": "Testpin & <titel>"
+  }
  },
  {
   "_id": "art-2",
@@ -499,7 +513,19 @@
      }
     ]
    }
-  ]
+  ],
+  "pinterest": {
+   "_type": "object",
+   "image": {
+    "_type": "image",
+    "asset": {
+     "_type": "reference",
+     "_ref": "image-pintest-1000x1500-jpg"
+    }
+   },
+   "board": "traktaties",
+   "publishAt": "2099-01-01"
+  }
  },
  {
   "_id": "art-3",
@@ -1152,5 +1178,18 @@
     "sourceUrl": "https://example.com/bron-2"
    }
   ]
+ },
+ {
+  "_id": "image-pintest-1000x1500-jpg",
+  "_type": "sanity.imageAsset",
+  "url": "https://cdn.sanity.io/images/test/test/pintest-1000x1500.jpg",
+  "size": 123456,
+  "mimeType": "image/jpeg",
+  "metadata": {
+   "dimensions": {
+    "width": 1000,
+    "height": 1500
+   }
+  }
  }
 ]
