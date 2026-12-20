@@ -76,6 +76,13 @@ for (const f of htmlFiles) {
     if (!s.getAttribute('src') && type !== 'application/ld+json') err(rel, 'inline <script> botst met Content-Security-Policy');
   }
 
+  // tabellen: titel, kolomkoppen en rijkoppen (toegankelijkheid)
+  for (const t of root.querySelectorAll('table')) {
+    if (!t.querySelector('caption')?.text.trim()) err(rel, 'tabel zonder titel (caption)');
+    if (!t.querySelector('thead th[scope="col"]')) err(rel, 'tabel zonder kolomkoppen');
+    for (const tr of t.querySelectorAll('tbody tr')) if (!tr.querySelector('th[scope="row"]')) { err(rel, 'tabelrij zonder rijkop'); break; }
+  }
+
   for (const img of root.querySelectorAll('img')) {
     if (img.getAttribute('alt') === undefined) err(rel, `img zonder alt: ${img.getAttribute('src')}`);
     if (!img.getAttribute('width') || !img.getAttribute('height')) warn(rel, `img zonder width/height: ${img.getAttribute('src')}`);
