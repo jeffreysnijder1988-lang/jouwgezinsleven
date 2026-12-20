@@ -4,6 +4,7 @@ import {DocumentTextIcon} from '@sanity/icons/DocumentText'
 import {ControlsIcon} from '@sanity/icons/Controls'
 import {NumberIcon} from '@sanity/icons/Number'
 import {ThListIcon} from '@sanity/icons/ThList'
+import {ThLargeIcon} from '@sanity/icons/ThLarge'
 
 /** Interactieve tools die in een artikel kunnen worden geplaatst. Rendering gebeurt in Astro. */
 export const TOOL_OPTIONS = [
@@ -13,7 +14,8 @@ export const TOOL_OPTIONS = [
 /**
  * Rich text voor artikelen en pagina's. Bewust beperkt: H2–H4, lijsten, citaat,
  * interne links (reference) en externe links, afbeeldingen met verplichte alt,
- * en een tool-blok om een interactieve tool (bijv. calculator) op een vaste plek te tonen.
+ * een tool-blok om een interactieve tool (bijv. calculator) op een vaste plek te tonen,
+ * en een eenvoudige tabel voor gegevens die je per rij en kolom wilt vergelijken.
  * Geen designopties in content.
  */
 export const blockContent = defineType({
@@ -131,6 +133,38 @@ export const blockContent = defineType({
       preview: {
         select: {series: 'series', set: 'factSet.title', up: 'onlyUpcoming'},
         prepare: ({series, set, up}) => ({title: `Lijst: ${set ?? series ?? '?'}`, subtitle: up ? 'alleen komende datums' : 'Cijfers uit reeks', media: ThListIcon}),
+      },
+    }),
+    defineArrayMember({
+      name: 'table',
+      title: 'Tabel',
+      type: 'object',
+      icon: ThLargeIcon,
+      description: 'Voor gegevens die je per rij en kolom vergelijkt, bijv. vakantiedata per regio. De eerste kolom is de rijkop. Houd het bij korte waarden; lopende tekst hoort in alinea\'s.',
+      fields: [
+        defineField({name: 'caption', title: 'Titel van de tabel', type: 'string', description: 'Staat boven de tabel en wordt voorgelezen door schermlezers. Bijv. "Schoolvakanties 2027 per regio".', validation: (r) => r.required()}),
+        defineField({name: 'columns', title: 'Kolomkoppen', type: 'array', of: [{type: 'string'}], description: 'Van links naar rechts. De eerste kop hoort bij de rijkoppen.', validation: (r) => r.required().min(2).max(6)}),
+        defineField({
+          name: 'rows', title: 'Rijen', type: 'array',
+          of: [defineArrayMember({
+            name: 'tableRow', title: 'Rij', type: 'object',
+            fields: [defineField({name: 'cells', title: 'Cellen', type: 'array', of: [{type: 'string'}], description: 'Eén cel per kolom, in dezelfde volgorde als de kolomkoppen.', validation: (r) => r.required().min(2)})],
+            preview: {select: {cells: 'cells'}, prepare: ({cells}) => ({title: ((cells ?? []) as string[]).join(' · ')})},
+          })],
+          validation: (r) => r.required().min(1),
+        }),
+        defineField({name: 'note', title: 'Toelichting onder de tabel', type: 'string', description: 'Optioneel, bijv. de bron en de datum van controle.'}),
+      ],
+      validation: (r) => r.custom((v) => {
+        const t = v as {columns?: string[]; rows?: {cells?: string[]}[]} | undefined
+        const n = t?.columns?.length
+        if (!n || !t?.rows) return true
+        const bad = t.rows.findIndex((row) => (row.cells?.length ?? 0) !== n)
+        return bad === -1 ? true : `Rij ${bad + 1} heeft ${t.rows[bad].cells?.length ?? 0} cellen, maar er zijn ${n} kolommen.`
+      }),
+      preview: {
+        select: {caption: 'caption', rows: 'rows'},
+        prepare: ({caption, rows}) => ({title: `Tabel: ${caption ?? '?'}`, subtitle: `${((rows ?? []) as unknown[]).length} rijen`, media: ThLargeIcon}),
       },
     }),
     defineArrayMember({

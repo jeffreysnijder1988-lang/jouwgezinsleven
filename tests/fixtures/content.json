@@ -386,6 +386,27 @@
     "series": "test-betaaldata",
     "onlyUpcoming": true,
     "limit": 2
+   },
+   {
+    "_type": "table",
+    "_key": "tb1",
+    "caption": "Testtabel per regio",
+    "columns": [
+     "Vakantie",
+     "Noord",
+     "Zuid"
+    ],
+    "rows": [
+     {
+      "_key": "r1",
+      "cells": [
+       "Testvakantie",
+       "1 t/m 9 jan",
+       "8 t/m 16 jan"
+      ]
+     }
+    ],
+    "note": "Testbron, alleen voor de fixture."
    }
   ],
   "faq": [
