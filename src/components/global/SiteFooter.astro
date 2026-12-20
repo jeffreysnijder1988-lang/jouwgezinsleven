@@ -3,12 +3,14 @@
  * Centrale footer (bestaande site): merk · onderwerpen · over de site · juridisch + onderbalk.
  * Alle inhoud uit siteSettings. Kolommen zonder bestaande pagina's worden niet gerenderd
  * (geen dode links).
+ * consent=true: knop "Cookie-instellingen" in de onderbalk (verborgen tot consent.js draait),
+ * zodat een bezoeker de keuze voor statistieken altijd kan aanpassen of intrekken.
  */
 import type { SiteSettings } from '@/lib/content/types';
 import WaveDivider from '@/components/ui/WaveDivider.astro';
 import Logo from './Logo.astro';
-interface Props { settings: SiteSettings }
-const { settings } = Astro.props;
+interface Props { settings: SiteSettings; consent?: boolean }
+const { settings, consent = false } = Astro.props;
 const org = settings.organization ?? {};
 const year = new Date().getFullYear();
 const tel = org.phone ? `tel:${org.phone.replace(/[^\d+]/g, '').replace(/^0/, '+31')}` : undefined;
@@ -60,6 +62,7 @@ const host = org.url ? new URL(org.url).host.replace(/^www\./, '') : null;
     <div class="onderbalk">
       <span>© {year} {settings.siteName}</span>
       {settings.footerNote && <span>{settings.footerNote}</span>}
+      {consent && <button type="button" class="cookieknop" data-consent-open hidden>Cookie-instellingen</button>}
     </div>
   </div>
 </footer>
@@ -77,6 +80,8 @@ const host = org.url ? new URL(org.url).host.replace(/^www\./, '') : null;
     border-top: 1px solid color-mix(in srgb, var(--color-text) 20%, transparent); margin-top: 40px; padding-top: 20px;
     display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; font-size: var(--text-sm); position: relative; z-index: 1;
   }
+  .cookieknop { background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; min-height: 24px; }
+  .cookieknop[hidden] { display: none; }
   @media (min-width: 700px) { .footergrid { grid-template-columns: 1fr 1fr; } }
   @media (min-width: 1000px) { .footergrid { grid-template-columns: 1.6fr 1fr 1fr 1fr; } }
 </style>

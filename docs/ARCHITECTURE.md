@@ -166,6 +166,17 @@ Sanity publish ─webhook→ GitHub repository_dispatch ─→ GitHub Actions "P
 
 Code-locaties: `.github/workflows/publish.yml`, `scripts/deploy.sh`, `scripts/verify-dist.mjs`, `scripts/qa-dist.mjs`, `scripts/sanity-webhook.mjs`, `deploy/sanity-webhook.json`.
 
+## Statistieken en toestemming (20-12-2026)
+
+Bezoekersstatistieken lopen via Google Analytics 4 (property JouwGezinsleven, meet-ID `G-3VB9FNZW8E`, onder het Studio Cutter-account).
+
+- Configuratie: `src/lib/analytics/index.ts`. `PUBLIC_GA4_ID` overschrijft de meet-ID; een lege waarde zet de meting uit. Fixture-builds en testomgevingen (`PUBLIC_NOINDEX_SITE=1`) meten nooit.
+- De tag staat op één plek: `BaseLayout` rendert `components/global/ConsentBanner.astro`, dat `public/scripts/consent.js` laadt. Geen inline scripts (CSP).
+- Consent Mode v2, variant "basic": alles staat standaard op `denied` en er wordt niets van Google geladen. Pas na toestemming wordt `analytics_storage` `granted` en `gtag.js` opgehaald. Advertentiesignalen blijven altijd `denied`.
+- De keuze staat in `localStorage` (`jgl-consent`) en vervalt na een half jaar. De knop "Cookie-instellingen" in de footer opent de melding opnieuw; intrekken wist de `_ga`-cookies.
+- De CSP in `public/.htaccess` staat `*.googletagmanager.com`, `*.google-analytics.com` en `*.analytics.google.com` toe. Een extra dienst (bijvoorbeeld advertenties) vraagt een aanpassing van de CSP, de melding en de privacyverklaring.
+- De privacyverklaring (`page-privacy` in Sanity) moet de meting beschrijven vóórdat de tag live staat.
+
 ## Environment variables
 
 API keys en secrets:

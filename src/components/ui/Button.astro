@@ -2,11 +2,21 @@
 /**
  * Eén buttoncomponent (bestaande site ".knop").
  * primary = koraal · secondary = crème ("licht") · yellow = geel · dark = donker (in CTA-blokken) · text = tekstlink.
+ * Met href: een link. Zonder href: een <button type="button"> voor acties op de pagina zelf
+ * (extra attributen zoals data-* worden doorgegeven).
  */
-interface Props { href: string; variant?: 'primary' | 'secondary' | 'yellow' | 'dark' | 'text'; external?: boolean; class?: string }
-const { href, variant = 'primary', external = /^https?:\/\//.test(href), class: cls } = Astro.props;
+interface Props {
+  href?: string;
+  variant?: 'primary' | 'secondary' | 'yellow' | 'dark' | 'text';
+  external?: boolean;
+  class?: string;
+  [attr: `data-${string}`]: string | undefined;
+}
+const { href, variant = 'primary', external = href ? /^https?:\/\//.test(href) : false, class: cls, ...rest } = Astro.props;
 ---
-<a href={href} class:list={['knop', `knop--${variant}`, cls]} rel={external ? 'noopener' : undefined}><slot /></a>
+{href
+  ? <a href={href} class:list={['knop', `knop--${variant}`, cls]} rel={external ? 'noopener' : undefined} {...rest}><slot /></a>
+  : <button type="button" class:list={['knop', `knop--${variant}`, cls]} {...rest}><slot /></button>}
 <style>
   .knop {
     display: inline-block; background: var(--color-coral); color: var(--color-text);

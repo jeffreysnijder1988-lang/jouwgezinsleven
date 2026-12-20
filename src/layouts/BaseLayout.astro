@@ -1,7 +1,8 @@
 ---
 /**
  * BaseLayout — iedere publieke pagina loopt hierdoorheen.
- * Beheert html/head, metadata, canonical, OG, structured data, header, main en footer.
+ * Beheert html/head, metadata, canonical, OG, structured data, header, main en footer,
+ * en de toestemmingsmelding voor statistieken (alleen op productie, zie lib/analytics).
  * bare=true: alleen logo, geen navigatie/footer (404, zoals op de bestaande site).
  */
 import '@/styles/global.css';
@@ -9,7 +10,9 @@ import SeoHead from '@/components/seo/SeoHead.astro';
 import JsonLd from '@/components/seo/JsonLd.astro';
 import SiteHeader from '@/components/global/SiteHeader.astro';
 import SiteFooter from '@/components/global/SiteFooter.astro';
+import ConsentBanner from '@/components/global/ConsentBanner.astro';
 import { getSiteSettings, isFixtureBuild, getPublishingPrinciplesPath } from '@/lib/content';
+import { analyticsEnabled, ga4Id } from '@/lib/analytics';
 import type { PageMeta } from '@/lib/seo/meta';
 import { breadcrumbSchema, graph, organizationSchema, websiteSchema, type Crumb } from '@/lib/schema/jsonld';
 
@@ -23,6 +26,7 @@ const { meta, crumbs = [], schema = [], bare = false } = Astro.props;
 const settings = await getSiteSettings();
 const site = Astro.site;
 const principlesPath = await getPublishingPrinciplesPath();
+const privacySlug = settings.footerLegalLinks.find((l) => l.slug === 'privacy')?.slug;
 const ld = graph(organizationSchema(settings, site, principlesPath), websiteSchema(settings, site), breadcrumbSchema(crumbs, site), ...schema);
 ---
 <!doctype html>
@@ -43,11 +47,12 @@ const ld = graph(organizationSchema(settings, site, principlesPath), websiteSche
     {isFixtureBuild && (
       <div class="test-banner" role="note">TESTBUILD met fixture-data — niet deployen. Alle pagina's staan op noindex.</div>
     )}
+    {analyticsEnabled && ga4Id && <ConsentBanner ga4Id={ga4Id} privacyPath={privacySlug ? `/${privacySlug}/` : undefined} />}
     <SiteHeader settings={settings} currentPath={Astro.url.pathname} bare={bare} />
     <main id="main" tabindex="-1">
       <slot />
     </main>
-    {!bare && <SiteFooter settings={settings} />}
+    {!bare && <SiteFooter settings={settings} consent={analyticsEnabled} />}
   </body>
 </html>
 <style>

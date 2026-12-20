@@ -3,7 +3,8 @@
 #  Statische Astro-build. Gebaseerd op de .htaccess van de bestaande site;
 #  aangepast: Google Fonts en inline scripts uit de CSP (fonts zelf gehost,
 #  geen inline JS), Sanity CDN toegestaan voor afbeeldingen, zoek-/nieuwsbrief-
-#  endpoints verwijderd (bestaan niet).
+#  endpoints verwijderd (bestaan niet). Google Analytics 4 toegestaan in de CSP
+#  (20-12-2026); de tag laadt alleen na toestemming van de bezoeker.
 #  Redirects van oude URL's: sectie 0, gegenereerd uit docs/legacy-redirects.csv
 #  (akkoord Jeffrey 29-10-2026). Wijzig de CSV en draai scripts/build-legacy-redirects.mjs.
 # =====================================================================
@@ -151,7 +152,9 @@ Header always set Referrer-Policy "strict-origin-when-cross-origin"
 Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()"
 Header always set Cross-Origin-Opener-Policy "same-origin-allow-popups"
 # Eigen bestanden + Sanity CDN (afbeeldingen). JSON-LD is een data-blok, geen uitvoerbaar script.
-Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://cdn.sanity.io; connect-src 'self'; form-action 'self'; frame-ancestors 'self'; base-uri 'self'; object-src 'none'; upgrade-insecure-requests"
+# Google Analytics 4 (alleen geladen na toestemming, zie /scripts/consent.js): googletagmanager.com
+# levert gtag.js, de metingen gaan naar *.google-analytics.com en *.analytics.google.com.
+Header always set Content-Security-Policy "default-src 'self'; script-src 'self' https://*.googletagmanager.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://cdn.sanity.io https://*.google-analytics.com https://*.googletagmanager.com; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; form-action 'self'; frame-ancestors 'self'; base-uri 'self'; object-src 'none'; upgrade-insecure-requests"
 Header unset ETag
 </IfModule>
 FileETag None
