@@ -177,6 +177,16 @@ Bezoekersstatistieken lopen via Google Analytics 4 (property JouwGezinsleven, me
 - De CSP in `public/.htaccess` staat `*.googletagmanager.com`, `*.google-analytics.com` en `*.analytics.google.com` toe. Een extra dienst (bijvoorbeeld advertenties) vraagt een aanpassing van de CSP, de melding en de privacyverklaring.
 - De privacyverklaring (`page-privacy` in Sanity) moet de meting beschrijven vóórdat de tag live staat.
 
+## Pinterest-feeds (20-12-2026)
+
+Pins worden niet via een API of Make geplaatst, maar via Auto-publish van Pinterest: per bord leest Pinterest een RSS-feed en maakt van elk nieuw item binnen 24 uur een pin.
+
+- Bron: het veld `pinterest` op `article` in Sanity (staande pin-afbeelding, bord, datum "in de feed vanaf", optioneel eigen titel en beschrijving).
+- Route: `src/pages/pinterest/[board].xml.ts`, query `PINTEREST_ITEMS_QUERY`. Eén feed per bord dat minstens één item heeft. Testbuilds (noindex) krijgen geen feeds.
+- Spreiding: de nachtelijke build (04:10 UTC) zet items met de datum van vandaag in de feed.
+- Website-verificatie: `src/lib/seo/verification.ts` (meta `p:domain_verify`), via BaseLayout.
+- Nieuw bord: waarde toevoegen in het schema (`studio/schemaTypes/documents/article.ts`) en de feed `/pinterest/<bord>.xml` koppelen in Pinterest onder Auto-publish.
+
 ## Environment variables
 
 API keys en secrets:

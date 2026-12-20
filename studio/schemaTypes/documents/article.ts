@@ -117,6 +117,38 @@ export const article = defineType({
 
     // SEO
     defineField({name: 'seo', title: 'SEO', type: 'seo', group: 'seo'}),
+    defineField({
+      name: 'pinterest', title: 'Pinterest', type: 'object', group: 'seo',
+      description: 'Optioneel. Met afbeelding, bord en datum komt het artikel vanaf die datum in de Pinterest-feed van dat bord (/pinterest/<bord>.xml). Pinterest maakt er binnen 24 uur een pin van. Spreid pins: liefst niet meer dan één per dag per bord.',
+      options: {collapsible: true, collapsed: true},
+      fields: [
+        defineField({
+          name: 'image', title: 'Pin-afbeelding', type: 'image',
+          description: 'Staand, 2:3 (bijv. 1000 × 1500 px), met de titel erop. Niet de liggende hoofdafbeelding.',
+          fields: [defineField({name: 'alt', title: 'Alt-tekst', type: 'string', description: 'Leeg = alt van de hoofdafbeelding.'})],
+        }),
+        defineField({
+          name: 'board', title: 'Bord', type: 'string',
+          description: 'Elk bord heeft een eigen feed. Een nieuw bord: hier toevoegen en daarna de feed in Pinterest koppelen.',
+          options: {list: [
+            {title: 'Traktaties voor kinderen', value: 'traktaties'},
+            {title: 'Kinderfeestje ideeën', value: 'kinderfeestje'},
+            {title: 'Uitjes met kinderen', value: 'uitjes'},
+            {title: 'Kinderkamer ideeën', value: 'kinderkamer'},
+          ]},
+        }),
+        defineField({name: 'publishAt', title: 'In de feed vanaf', type: 'date', description: 'De site bouwt elke nacht opnieuw; vanaf deze datum staat de pin in de feed.'}),
+        defineField({name: 'title', title: 'Pintitel', type: 'string', description: 'Leeg = artikeltitel.', validation: (r) => r.max(100)}),
+        defineField({name: 'description', title: 'Pinbeschrijving', type: 'text', rows: 3, description: 'Leeg = SEO-description. Schrijf voor iemand die zoekt op Pinterest: wat vind je in het artikel?', validation: (r) => r.max(500)}),
+      ],
+      validation: (r) => r.custom((v) => {
+        const pin = v as {image?: {asset?: unknown}; board?: string; publishAt?: string} | undefined
+        if (!pin) return true
+        const has = [Boolean(pin.image?.asset), Boolean(pin.board), Boolean(pin.publishAt)]
+        if (has.every((x) => !x) || has.every(Boolean)) return true
+        return 'Vul afbeelding, bord én datum in, of laat alle drie leeg.'
+      }),
+    }),
   ],
   validation: (r) => r.custom((doc) => {
     const d = doc as {reviewStatus?: string; origin?: string} | undefined
