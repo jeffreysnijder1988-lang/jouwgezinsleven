@@ -1,0 +1,47 @@
+---
+/**
+ * Toestemmingsmelding voor statistieken (Google Analytics 4). Alleen via BaseLayout gebruikt.
+ *
+ * - Staat verborgen in de HTML; public/scripts/consent.js toont hem alleen als er nog
+ *   geen (geldige) keuze is. Zonder JavaScript: geen melding en geen meting.
+ * - Geen modal en geen cookiemuur: de pagina blijft gewoon leesbaar.
+ * - Weigeren en toestaan zijn even groot en even zichtbaar.
+ * - Geen heading-element: de melding staat vóór de h1 en mag de kophiërarchie niet breken.
+ */
+import Button from '@/components/ui/Button.astro';
+interface Props { ga4Id: string; privacyPath?: string }
+const { ga4Id, privacyPath } = Astro.props;
+---
+<div class="consent" id="consent" role="region" aria-labelledby="consent-titel" tabindex="-1" hidden data-nosnippet>
+  <p class="consent__titel" id="consent-titel">Mogen we je bezoek meetellen?</p>
+  <p class="consent__tekst">
+    We gebruiken Google Analytics om te zien welke pagina's gelezen worden. Daarvoor plaatsen we cookies, alleen als jij dat goed vindt. We gebruiken ze niet voor advertenties.
+    {privacyPath && <a href={privacyPath}>Lees de privacyverklaring</a>}
+  </p>
+  <div class="consent__knoppen">
+    <Button variant="dark" data-consent="deny">Nee, liever niet</Button>
+    <Button variant="dark" data-consent="accept">Ja, dat mag</Button>
+  </div>
+</div>
+<script is:inline src="/scripts/consent.js" defer data-ga4={ga4Id}></script>
+
+<style>
+  .consent {
+    position: fixed; z-index: 60; inset: auto var(--space-sm) var(--space-sm) var(--space-sm);
+    max-width: 30rem; padding: var(--space-lg);
+    background: var(--color-white); color: var(--color-text);
+    border: 2px solid var(--color-text); border-radius: var(--radius-lg);
+    font-size: var(--text-small); line-height: var(--leading-normal);
+  }
+  .consent[hidden] { display: none; }
+  .consent:focus { outline: none; }
+  .consent__titel { margin: 0 0 var(--space-xs); font-family: var(--font-heading); font-weight: var(--weight-heading); font-size: var(--text-lg); line-height: var(--leading-tight); }
+  .consent__tekst { margin: 0 0 var(--space-md); color: var(--color-text-muted); }
+  .consent__tekst a { color: var(--color-text); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+  .consent__knoppen { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
+  .consent__knoppen :global(.knop) { flex: 1 1 9rem; padding-inline: var(--space-md); text-align: center; white-space: nowrap; }
+  @media (min-width: 700px) {
+    .consent { inset: auto auto var(--space-lg) var(--space-lg); }
+  }
+  @media print { .consent { display: none; } }
+</style>
