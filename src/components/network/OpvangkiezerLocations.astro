@@ -14,7 +14,7 @@ const {
 const ok = await getOpvangkiezerStructure();
 ---
 {(ok.provinces.length > 0 || ok.types.length > 0) && (
-  <section class="section ok-loc" aria-labelledby="ok-loc-titel">
+  <section class="section ok-loc" data-pagefind-ignore aria-labelledby="ok-loc-titel">
     <div class="container">
       <div class="kop"><div><h2 id="ok-loc-titel">{title}</h2><p>{intro}</p></div></div>
       {ok.provinces.length > 0 && (

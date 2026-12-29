@@ -9,6 +9,7 @@
  *  - robots.txt alles blokkeert terwijl het een productiebuild is;
  *  - het een fixture-/testbuild is (TESTBUILD-balk);
  *  - canonicals naar een ander domein wijzen dan PUBLIC_SITE_URL;
+ *  - de zoekindex (pagefind/) ontbreekt of minder dan de helft van de pagina's bevat;
  *  - het aantal pagina's ineens >50% daalt t.o.v. de live versie (content-drop guard),
  *    tenzij ALLOW_CONTENT_DROP=1 (bewuste grote opschoning).
  *
@@ -86,6 +87,17 @@ for (const f of html) {
       const missing = rows.filter(([from]) => !ht.includes(`^${from.slice(1, -1)}/?$`));
       if (missing.length) fail(`.htaccess mist ${missing.length} legacy-regel(s), bijv. ${missing[0][0]}. Draai node scripts/build-legacy-redirects.mjs`);
     }
+  }
+}
+
+// Zoekindex (Pagefind, `npm run search:index`): zonder index doet de zoekknop in de header niets.
+{
+  const entryPath = join(DIST, 'pagefind', 'pagefind-entry.json');
+  if (!existsSync(entryPath) || !existsSync(join(DIST, 'pagefind', 'pagefind.js'))) fail('zoekindex ontbreekt (pagefind/). Draai npm run search:index');
+  else {
+    const indexed = Object.values(JSON.parse(readFileSync(entryPath, 'utf8')).languages ?? {}).reduce((n, l) => n + l.page_count, 0);
+    // de homepage staat bewust niet in de zoekindex
+    if (indexed < (pages.length - 1) * 0.5) fail(`zoekindex bevat ${indexed} van de ${pages.length} pagina's`);
   }
 }
 

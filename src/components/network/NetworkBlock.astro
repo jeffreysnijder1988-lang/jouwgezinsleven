@@ -10,7 +10,7 @@ const { destinations, title = 'Verder in het Family Media Network' } = Astro.pro
 const items = await resolveNetworkItems(destinations);
 ---
 {items.length > 0 && (
-  <section class="network" aria-labelledby="network-titel">
+  <section class="network" data-pagefind-ignore aria-labelledby="network-titel">
     <h2 id="network-titel">{title}</h2>
     <ul>
       {items.map((item) => (

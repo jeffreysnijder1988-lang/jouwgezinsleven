@@ -14,7 +14,7 @@ import SiteFooter from '@/components/global/SiteFooter.astro';
 import ConsentBanner from '@/components/global/ConsentBanner.astro';
 import { getSiteSettings, isFixtureBuild, getPublishingPrinciplesPath } from '@/lib/content';
 import { analyticsEnabled, ga4Id } from '@/lib/analytics';
-import type { PageMeta } from '@/lib/seo/meta';
+import { siteNoIndex, type PageMeta } from '@/lib/seo/meta';
 import { breadcrumbSchema, graph, organizationSchema, websiteSchema, type Crumb } from '@/lib/schema/jsonld';
 
 interface Props {
@@ -28,6 +28,10 @@ const settings = await getSiteSettings();
 const site = Astro.site;
 const principlesPath = await getPublishingPrinciplesPath();
 const privacySlug = settings.footerLegalLinks.find((l) => l.slug === 'privacy')?.slug;
+// Zoekindex (Pagefind): alleen <main> van inhoudspagina's. Niet de homepage (alleen kaarten), de 404 of losse noindex-pagina's.
+// Een noindex-testomgeving wordt wel geïndexeerd, zodat zoeken daar te testen is.
+const searchable = !bare && Astro.url.pathname !== '/' && (siteNoIndex || !meta.noIndex);
+const searchTopic = searchable && crumbs.length > 2 ? crumbs[1].name : undefined;
 const ld = graph(organizationSchema(settings, site, principlesPath), websiteSchema(settings, site), breadcrumbSchema(crumbs, site), ...schema);
 ---
 <!doctype html>
@@ -51,7 +55,7 @@ const ld = graph(organizationSchema(settings, site, principlesPath), websiteSche
     )}
     {analyticsEnabled && ga4Id && <ConsentBanner ga4Id={ga4Id} privacyPath={privacySlug ? `/${privacySlug}/` : undefined} />}
     <SiteHeader settings={settings} currentPath={Astro.url.pathname} bare={bare} />
-    <main id="main" tabindex="-1">
+    <main id="main" tabindex="-1" data-pagefind-body={searchable ? '' : undefined} data-pagefind-meta={searchTopic && `onderwerp:${searchTopic}`}>
       <slot />
     </main>
     {!bare && <SiteFooter settings={settings} consent={analyticsEnabled} />}

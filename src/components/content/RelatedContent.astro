@@ -7,7 +7,7 @@ const { articles, title = 'Lees ook' } = Astro.props;
 const list = articles ?? [];
 ---
 {list.length > 0 && (
-  <section class="related" aria-labelledby="related-titel">
+  <section class="related" data-pagefind-ignore aria-labelledby="related-titel">
     <div class="kop"><h2 id="related-titel">{title}</h2></div>
     <CardGrid>{list.map((a) => <ArticleCard article={a} tone="cream" />)}</CardGrid>
   </section>

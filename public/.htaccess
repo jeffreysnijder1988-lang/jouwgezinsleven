@@ -154,7 +154,8 @@ Header always set Cross-Origin-Opener-Policy "same-origin-allow-popups"
 # Eigen bestanden + Sanity CDN (afbeeldingen). JSON-LD is een data-blok, geen uitvoerbaar script.
 # Google Analytics 4 (alleen geladen na toestemming, zie /scripts/consent.js): googletagmanager.com
 # levert gtag.js, de metingen gaan naar *.google-analytics.com en *.analytics.google.com.
-Header always set Content-Security-Policy "default-src 'self'; script-src 'self' https://*.googletagmanager.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://cdn.sanity.io https://*.google-analytics.com https://*.googletagmanager.com; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; form-action 'self'; frame-ancestors 'self'; base-uri 'self'; object-src 'none'; upgrade-insecure-requests"
+# 'wasm-unsafe-eval': nodig voor de zoekfunctie (Pagefind draait als WebAssembly). Staat geen eval() van JavaScript toe.
+Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://*.googletagmanager.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://cdn.sanity.io https://*.google-analytics.com https://*.googletagmanager.com; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; form-action 'self'; frame-ancestors 'self'; base-uri 'self'; object-src 'none'; upgrade-insecure-requests"
 Header unset ETag
 </IfModule>
 FileETag None
@@ -199,7 +200,8 @@ AddType text/javascript .js .mjs
 <IfModule mod_rewrite.c>
 RewriteRule (^|/)\.(?!well-known) - [F]
 </IfModule>
-<FilesMatch "\.(md|json|yml|yaml|log|sql|bak|old|orig|swp|ini|env|sh|py)$">
+# Uitzondering: pagefind-entry.json hoort bij de zoekfunctie en moet leesbaar zijn.
+<FilesMatch "^(?!pagefind-entry\.json$).*\.(md|json|yml|yaml|log|sql|bak|old|orig|swp|ini|env|sh|py)$">
 <IfModule mod_authz_core.c>
 Require all denied
 </IfModule>

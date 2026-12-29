@@ -177,6 +177,18 @@ Bezoekersstatistieken lopen via Google Analytics 4 (property JouwGezinsleven, me
 - De CSP in `public/.htaccess` staat `*.googletagmanager.com`, `*.google-analytics.com` en `*.analytics.google.com` toe. Een extra dienst (bijvoorbeeld advertenties) vraagt een aanpassing van de CSP, de melding en de privacyverklaring.
 - De privacyverklaring (`page-privacy` in Sanity) moet de meting beschrijven vóórdat de tag live staat.
 
+## Zoeken op de site (29-12-2026)
+
+De zoekknop in de header opent een venster dat zoekt met Pagefind: een statische index, geen server of externe dienst.
+
+- Bouwen: `npm run build` draait na `astro build` automatisch `npm run search:index`; de index staat in `dist/pagefind/`. `npx astro build` alleen maakt geen index.
+- Code: knop in `SiteHeader`, venster in `components/global/SiteSearch.astro`, logica in `public/scripts/search.js`. De index laadt pas als iemand het venster opent.
+- Wat vindbaar is: `<main>` van alle inhoudspagina's (`data-pagefind-body` in `BaseLayout`), behalve de homepage, de 404 en noindex-pagina's. Herhaalde blokken (kaarten, "Lees ook", bronnen, netwerk) hebben `data-pagefind-ignore`. Geef nieuwe herhaalde blokken dat attribuut ook.
+- `public/.htaccess`: `'wasm-unsafe-eval'` in de CSP en de uitzondering voor `pagefind-entry.json` zijn nodig; zonder een van beide werkt zoeken niet.
+- `scripts/deploy.sh`: `pagefind-entry.json` gaat pas live na de indexbestanden (fase B) en oude indexbestanden blijven één release staan.
+- `scripts/verify-dist.mjs` blokkeert de deploy als de index ontbreekt of te weinig pagina's bevat.
+- Zoekopdrachten worden niet gemeten of bewaard.
+
 ## Pinterest-feeds (20-12-2026)
 
 Pins worden niet via een API of Make geplaatst, maar via Auto-publish van Pinterest: per bord leest Pinterest een RSS-feed en maakt van elk nieuw item binnen 24 uur een pin.

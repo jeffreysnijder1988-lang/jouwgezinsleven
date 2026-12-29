@@ -1,0 +1,79 @@
+---
+/**
+ * Zoeken op de site (Pagefind): venster dat opent via de zoekknop in SiteHeader.
+ *
+ * - De index wordt na `astro build` gemaakt (npm run search:index) en staat in /pagefind/.
+ *   Hij wordt pas geladen als iemand het venster opent; pagina's worden er niet zwaarder van.
+ * - Wat vindbaar is, bepaalt BaseLayout (data-pagefind-body). Blokken met data-pagefind-ignore
+ *   (kaarten, bronnen, netwerk) tellen niet mee.
+ * - De onderwerpen zijn de uitweg zolang er geen resultaten zijn.
+ */
+import type { SiteSettings } from '@/lib/content/types';
+interface Props { topics: SiteSettings['mainNav'] }
+const { topics } = Astro.props;
+---
+<dialog class="zoek" id="zoek" aria-labelledby="zoek-label">
+  <div class="zoek__binnen">
+    <form class="zoek__form" role="search" action="/" data-search-form>
+      <label class="zoek__label" id="zoek-label" for="zoek-veld">Waar ben je naar op zoek?</label>
+      <button class="zoek__sluit" type="button" aria-label="Zoeken sluiten" data-search-close>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+      <input class="zoek__veld" id="zoek-veld" type="search" enterkeyhint="search" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Bijvoorbeeld: zindelijk worden" autofocus />
+    </form>
+    <p class="zoek__status" role="status" data-search-status></p>
+    <ol class="zoek__lijst" data-search-results></ol>
+    <button class="zoek__meer" type="button" data-search-more hidden>Meer resultaten</button>
+    <div data-search-topics>
+      <p class="zoek__sub" id="zoek-onderwerpen">Of kies een onderwerp</p>
+      <ul class="zoek__onderwerpen" aria-labelledby="zoek-onderwerpen">
+        {topics.map((t) => <li><a href={`/${t.slug}/`}>{t.navLabel || t.name}</a></li>)}
+      </ul>
+    </div>
+  </div>
+</dialog>
+<script is:inline src="/scripts/search.js" defer></script>
+
+<style>
+  .zoek {
+    width: 100%; max-width: 44rem; max-height: 100dvh; margin: 0 auto; padding: 0; border: 0;
+    background: var(--color-white); color: var(--color-text); overflow-y: auto; overscroll-behavior: contain;
+  }
+  .zoek::backdrop { background: rgb(45 55 72 / 0.55); }
+  .zoek__binnen { padding: 0 var(--gutter) var(--space-xl); }
+  /* Zoekveld en sluitknop blijven in beeld bij een lange lijst. */
+  .zoek__form { position: sticky; top: 0; z-index: 1; padding-block: var(--space-md) var(--space-xs); background: var(--color-white); display: grid; grid-template-columns: 1fr auto; align-items: center; gap: var(--space-xs) var(--space-sm); }
+  .zoek__label { font-family: var(--font-heading); font-weight: var(--weight-heading); font-size: var(--text-lg); }
+  .zoek__sluit { width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; border-radius: var(--radius-pill); background: var(--color-cream); cursor: pointer; }
+  .zoek__sluit:hover { background: var(--color-pink-soft); }
+  .zoek__veld {
+    grid-column: 1 / -1; width: 100%; min-height: 52px; padding: var(--space-xs) var(--space-md);
+    font: inherit; color: inherit; background: var(--color-white); border: 2px solid var(--color-text); border-radius: var(--radius-md);
+  }
+  .zoek__veld::placeholder { color: var(--color-text-muted); opacity: 1; }
+  .zoek__status { margin: var(--space-xs) 0 0; color: var(--color-text-muted); font-size: var(--text-small); }
+  .zoek__status:empty { display: none; }
+  .zoek__sub { margin: var(--space-md) 0 var(--space-xs); font-size: var(--text-small); color: var(--color-text-muted); }
+  .zoek__onderwerpen { display: flex; flex-wrap: wrap; gap: var(--space-xs); }
+  .zoek__onderwerpen a { display: inline-flex; align-items: center; min-height: 44px; padding: var(--space-xs) var(--space-md); border-radius: var(--radius-pill); background: var(--color-cream); font-family: var(--font-heading); font-weight: var(--weight-heading); font-size: 1rem; }
+  .zoek__onderwerpen a:hover { background: var(--color-pink-soft); text-decoration: none; }
+  .zoek__meer { min-height: 44px; margin-top: var(--space-md); padding: var(--space-xs) var(--space-lg); border: 0; border-radius: var(--radius-pill); background: var(--color-cream); font-family: var(--font-heading); font-weight: var(--weight-heading); font-size: 1rem; cursor: pointer; }
+  .zoek__meer:hover { background: var(--color-pink-soft); }
+  .zoek__meer[hidden] { display: none; }
+
+  /* Resultaten worden door search.js toegevoegd en hebben dus geen scope-attribuut van Astro. */
+  .zoek__lijst :global(li) { border-bottom: 2px solid var(--color-cream); }
+  .zoek__lijst :global(li:last-child) { border-bottom: 0; }
+  .zoek__lijst :global(a) { display: block; padding: var(--space-md) 0; border-radius: var(--radius-sm); }
+  .zoek__lijst :global(a:hover) { text-decoration: none; }
+  .zoek__lijst :global(a:hover strong) { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+  .zoek__lijst :global(strong) { display: block; font-family: var(--font-heading); font-weight: var(--weight-heading); font-size: var(--text-lg); line-height: 1.3; }
+  .zoek__lijst :global(.zoek__onderwerp) { display: block; font-size: var(--text-sm); color: var(--color-text-muted); }
+  .zoek__lijst :global(.zoek__fragment) { display: block; margin-top: var(--space-2xs); font-size: var(--text-small); color: var(--color-text-muted); overflow-wrap: anywhere; }
+  .zoek__lijst :global(mark) { background: var(--color-yellow-pale); color: var(--color-text); border-radius: 2px; }
+
+  @media (min-width: 700px) {
+    .zoek { margin-top: 10vh; max-height: 80vh; border-radius: var(--radius-lg); }
+    .zoek__binnen { padding: 0 var(--space-xl) var(--space-xl); }
+  }
+</style>

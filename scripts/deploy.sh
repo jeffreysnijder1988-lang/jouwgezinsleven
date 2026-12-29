@@ -101,7 +101,9 @@ fetch_remote() {  # $1 remote-relatief pad, $2 lokaal pad
   [[ -f "$2" ]] || : > "$2"
 }
 
-is_page() { [[ "$1" =~ \.(html|xml|txt)$ || "$(basename "$1")" == ".htaccess" ]]; }
+# Fase B (na de assets, via tijdelijk bestand): pagina's, config en het startbestand van de zoekindex.
+# pagefind-entry.json verwijst naar gehashte indexbestanden en mag dus pas live als die er staan.
+PAGES_RE='\.(html|xml|txt)$|(^|/)\.htaccess$|^pagefind/pagefind-entry\.json$'
 
 # ---------- verify ----------
 verify_live() {
@@ -147,11 +149,11 @@ make_plan() {  # $1 = lokale dist
   cut -c67- "$WORK/old.manifest" | sort > "$WORK/old.paths"
   cut -c67- "$WORK/older.manifest" | sort > "$WORK/older.paths"
   # verwijderen: stonden in vorige release en niet meer in de nieuwe
-  comm -23 "$WORK/old.paths" "$WORK/new.paths" | grep -v '^_astro/' > "$WORK/delete" || true
-  # gehashte assets: één release grace → alleen verwijderen wat al twee releases niet meer gebruikt wordt
-  comm -23 "$WORK/older.paths" <(sort -u "$WORK/new.paths" "$WORK/old.paths") | grep '^_astro/' >> "$WORK/delete" || true
-  grep -v -E '\.(html|xml|txt)$|(^|/)\.htaccess$' "$WORK/changed" | grep -v '^_release\.txt$' > "$WORK/assets" || true
-  grep -E '\.(html|xml|txt)$|(^|/)\.htaccess$' "$WORK/changed" | grep -v '^_release\.txt$' > "$WORK/pages" || true
+  comm -23 "$WORK/old.paths" "$WORK/new.paths" | grep -v -E '^(_astro|pagefind)/' > "$WORK/delete" || true
+  # gehashte assets en zoekindex: één release grace → alleen verwijderen wat al twee releases niet meer gebruikt wordt
+  comm -23 "$WORK/older.paths" <(sort -u "$WORK/new.paths" "$WORK/old.paths") | grep -E '^(_astro|pagefind)/' >> "$WORK/delete" || true
+  grep -v -E "$PAGES_RE" "$WORK/changed" | grep -v '^_release\.txt$' > "$WORK/assets" || true
+  grep -E "$PAGES_RE" "$WORK/changed" | grep -v '^_release\.txt$' > "$WORK/pages" || true
   log "plan: $(wc -l < "$WORK/assets") assets, $(wc -l < "$WORK/pages") pagina's/config, $(wc -l < "$WORK/delete") verwijderen (vorige release: $(wc -l < "$WORK/old.paths") bestanden)"
 }
 

@@ -13,5 +13,6 @@ const word = settings.shortName || settings.siteName;
   .logo { display: flex; align-items: center; gap: 10px; font-family: var(--font-display); font-size: clamp(1.15rem, 5.5vw, 1.45rem); line-height: 1; color: var(--color-text); min-width: 0; }
   .logo:hover { text-decoration: none; }
   .logo img { width: clamp(48px, 14vw, 64px); height: auto; flex: none; }
+  @media (max-width: 359px) { .logo { font-size: 1rem; gap: var(--space-xs); } .logo img { width: 38px; } }
   .logo--lg img { width: 96px; }
 </style>

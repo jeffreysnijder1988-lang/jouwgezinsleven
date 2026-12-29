@@ -30,7 +30,7 @@ const groups = ([1, 2, 3] as const)
       <section aria-labelledby={`trimester-${g.n}`}>
         <h2 id={`trimester-${g.n}`}>{g.info?.title || TRIMESTER_LABELS[g.n]}</h2>
         {g.info?.intro && <p class="hub-weken__intro">{g.info.intro}</p>}
-        <ul class="weken">
+        <ul class="weken" data-pagefind-ignore>
           {g.weeks.map((w) => (
             <li><a href={`${base}${w.slug}/`}><strong>{weekLabel(w)}</strong><span>{w.title}</span></a></li>
           ))}

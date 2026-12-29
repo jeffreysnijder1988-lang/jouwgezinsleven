@@ -74,14 +74,14 @@ const lower = stage.name.toLowerCase();
 
   {general.length > 0 && (
     <ContentSection title="Geldt voor elke leeftijd" id="algemeen">
-      <ul class="algemeen">
+      <ul class="algemeen" data-pagefind-ignore>
         {general.map((a) => <li><a href={articlePath(a)}>{a.title}</a></li>)}
       </ul>
     </ContentSection>
   )}
 
   {otherStages.length > 0 && (
-    <section class="section andere-sectie" aria-labelledby="fasen-titel">
+    <section class="section andere-sectie" data-pagefind-ignore aria-labelledby="fasen-titel">
       <div class="container">
         <div class="kop"><h2 id="fasen-titel">Andere fasen</h2></div>
         <ul class="anderelijst">

@@ -28,7 +28,7 @@ const sources = (a.sources ?? []).filter((s) => s.sourceUrl || s.sourceName);
     <div class="container--narrow artikel">
       <PortableBody value={a.body} />
       {sources.length > 0 && (
-        <aside class="bronnen" aria-labelledby="bronnen-titel">
+        <aside class="bronnen" data-pagefind-ignore aria-labelledby="bronnen-titel">
           <h2 id="bronnen-titel" class="h4">Bronnen</h2>
           <ul>{sources.map((s) => <li>{s.sourceUrl ? <a href={s.sourceUrl} rel="noopener">{s.sourceName || s.sourceUrl}</a> : s.sourceName}</li>)}</ul>
         </aside>
